@@ -131,6 +131,6 @@ console.table(formatearVectorParaTabla(vectorTemperaturasMaximas, 'Transformador
 
 console.log('\n=== DATOS CRUDOS PARA VERIFICACIÓN ===\n');
 console.log('Matriz de Temperaturas (array):');
-console.log(matrizTemperaturas);
+console.table(matrizTemperaturas);
 console.log('\nVector de Temperaturas Máximas (array):');
-console.log(vectorTemperaturasMaximas);
+console.table(vectorTemperaturasMaximas);
