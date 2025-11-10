@@ -393,10 +393,10 @@ if (reporteMantenimiento.length > 0) {
 
 console.log('\n=== DATOS CRUDOS PARA VERIFICACIÓN ===\n');
 console.log('Matriz de Temperaturas:');
-console.log(matrizTemperaturas);
+console.table(matrizTemperaturas);
 console.log('\nVector de Temperaturas Máximas:');
-console.log(vectorTemperaturasMaximas);
+console.table(vectorTemperaturasMaximas);
 console.log('\nMatriz de Estado Térmico:');
-console.log(matrizEstadoTermico);
+console.table(matrizEstadoTermico);
 console.log('\nVector de Promedios:');
-console.log(vectorPromedios);
+console.table(vectorPromedios);
