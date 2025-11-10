@@ -256,9 +256,9 @@ function formatearMatrizEstadoParaTabla(matrizEstado, nombreFilas, nombreColumna
 
   // Vector de símbolos indexado por estado
   const simbolos = [];
-  simbolos[0] = '0 - CRITICO';
-  simbolos[1] = '1 - PRECAUCION';
-  simbolos[2] = '2 - SEGURO';
+  simbolos[0] = '🔴 0 - CRÍTICO';
+  simbolos[1] = '🟡 1 - PRECAUCIÓN';
+  simbolos[2] = '🟢 2 - SEGURO';
 
   for (let i = 0; i < matrizEstado.length; i++) {
     const nombreFila = nombreFilas + (i + 1);
@@ -316,6 +316,55 @@ function formatearReporteMantenimientoParaTabla(reporte) {
   return tabla;
 }
 
+/**
+ * Genera un separador visual con caracteres repetidos
+ * @param {number} longitud - Longitud del separador
+ * @param {string} caracter - Carácter a repetir
+ * @returns {string} Separador generado
+ */
+function generarSeparador(longitud, caracter) {
+  let separador = '';
+  for (let i = 0; i < longitud; i++) {
+    separador = separador + caracter;
+  }
+  return separador;
+}
+
+/**
+ * Imprime un título centrado con separadores
+ * @param {string} titulo - Texto del título
+ * @param {string} emoji - Emoji opcional para el título
+ * @param {number} ancho - Ancho total del título
+ */
+function imprimirTitulo(titulo, emoji, ancho) {
+  const separador = generarSeparador(ancho, '═');
+  const tituloCompleto = emoji + ' ' + titulo + ' ' + emoji;
+  console.log('\n' + separador);
+  console.log(tituloCompleto);
+  console.log(separador + '\n');
+}
+
+/**
+ * Imprime una sección con título y separador
+ * @param {string} titulo - Texto del título de la sección
+ * @param {string} emoji - Emoji opcional para la sección
+ */
+function imprimirSeccion(titulo, emoji) {
+  const tituloCompleto = emoji + ' ' + titulo;
+  console.log('\n' + tituloCompleto);
+  console.log(generarSeparador(60, '─'));
+}
+
+/**
+ * Imprime la leyenda de estados térmicos
+ */
+function imprimirLeyendaEstados() {
+  console.log('   Leyenda de Estados:');
+  console.log('   🟢 2 = SEGURO      (< 85% del límite)');
+  console.log('   🟡 1 = PRECAUCIÓN  (≥ 85% y < 100% del límite)');
+  console.log('   🔴 0 = CRÍTICO     (≥ límite máximo)');
+}
+
 // ===== PROGRAMA PRINCIPAL =====
 
 // Configuración del sistema
@@ -348,55 +397,99 @@ const indiceTransformadorMenorPromedio = encontrarTransformadorMenorPromedio(vec
 const temperaturaMaximaInfo = encontrarTemperaturaMaximaAbsoluta(matrizTemperaturas);
 const reporteMantenimiento = generarReporteMantenimiento(matrizEstadoTermico, matrizTemperaturas, vectorTemperaturasMaximas);
 
-// Mostrar resultados
-console.log('=== SISTEMA DE MONITOREO DE TRANSFORMADORES DE POTENCIA ===\n');
+// ═══════════════════════════════════════════════════════════════════════
+// MOSTRAR RESULTADOS
+// ═══════════════════════════════════════════════════════════════════════
 
-console.log('1. Matriz de Temperaturas Actuales:');
-console.log(`   (${CANTIDAD_TRANSFORMADORES} transformadores x ${PUNTOS_MEDICION} puntos de medición)`);
+imprimirTitulo('SISTEMA DE MONITOREO DE TRANSFORMADORES DE POTENCIA', '⚡', 70);
+
+// ────────────────────────────────────────────────────────────────────────
+// SECCIÓN 1: DATOS DE MEDICIÓN
+// ────────────────────────────────────────────────────────────────────────
+
+imprimirSeccion('DATOS DE MEDICIÓN', '📊');
+
+console.log('\n🌡️  Matriz de Temperaturas Actuales:');
+console.log('   (' + CANTIDAD_TRANSFORMADORES + ' transformadores x ' + PUNTOS_MEDICION + ' puntos de medición)');
 console.table(formatearMatrizParaTabla(matrizTemperaturas, 'Transformador ', 'Punto '));
 
-console.log('\n2. Temperaturas Máximas Permitidas por Transformador:');
+console.log('\n⚠️  Temperaturas Máximas Permitidas por Transformador:');
 console.table(formatearVectorParaTabla(vectorTemperaturasMaximas, 'Transformador '));
 
-console.log('\n3. Matriz de Estado Térmico:');
-console.log('   (0=Crítico, 1=Precaución, 2=Seguro)');
+// ────────────────────────────────────────────────────────────────────────
+// SECCIÓN 2: ANÁLISIS DE ESTADO TÉRMICO
+// ────────────────────────────────────────────────────────────────────────
+
+imprimirSeccion('ANÁLISIS DE ESTADO TÉRMICO', '🔍');
+
+console.log('');
+imprimirLeyendaEstados();
+
+console.log('\n   Matriz de Estado Térmico:');
 console.table(formatearMatrizEstadoParaTabla(matrizEstadoTermico, 'Transformador ', 'Punto '));
 
-console.log('\n4. Promedios de Temperatura por Transformador:');
+console.log('\n📈 Promedios de Temperatura por Transformador:');
 console.table(formatearPromediosParaTabla(vectorPromedios, 'Transformador '));
 
-console.log('\n=== ANÁLISIS ESTADÍSTICO ===\n');
+// ────────────────────────────────────────────────────────────────────────
+// SECCIÓN 3: ESTADÍSTICAS Y ANÁLISIS
+// ────────────────────────────────────────────────────────────────────────
 
-console.log('Transformador con MAYOR temperatura promedio:');
-console.log('  - Transformador ' + (indiceTransformadorMayorPromedio + 1));
-console.log('  - Promedio: ' + (Math.round(vectorPromedios[indiceTransformadorMayorPromedio] * 100) / 100) + '°C');
+imprimirSeccion('ESTADÍSTICAS Y ANÁLISIS', '📉');
 
-console.log('\nTransformador con MENOR temperatura promedio:');
-console.log('  - Transformador ' + (indiceTransformadorMenorPromedio + 1));
-console.log('  - Promedio: ' + (Math.round(vectorPromedios[indiceTransformadorMenorPromedio] * 100) / 100) + '°C');
+console.log('\n🔥 Transformador con MAYOR temperatura promedio:');
+console.log('   • Transformador: #' + (indiceTransformadorMayorPromedio + 1));
+console.log('   • Promedio: ' + (Math.round(vectorPromedios[indiceTransformadorMayorPromedio] * 100) / 100) + '°C');
 
-console.log('\nPunto de TEMPERATURA MÁXIMA ABSOLUTA:');
-console.log('  - Transformador ' + (temperaturaMaximaInfo[0] + 1));
-console.log('  - Punto de medición ' + (temperaturaMaximaInfo[1] + 1));
-console.log('  - Temperatura: ' + temperaturaMaximaInfo[2] + '°C');
+console.log('\n❄️  Transformador con MENOR temperatura promedio:');
+console.log('   • Transformador: #' + (indiceTransformadorMenorPromedio + 1));
+console.log('   • Promedio: ' + (Math.round(vectorPromedios[indiceTransformadorMenorPromedio] * 100) / 100) + '°C');
 
-console.log('\n=== REPORTE DE MANTENIMIENTO ===\n');
+console.log('\n🌡️  Punto de TEMPERATURA MÁXIMA ABSOLUTA:');
+console.log('   • Transformador: #' + (temperaturaMaximaInfo[0] + 1));
+console.log('   • Punto de medición: #' + (temperaturaMaximaInfo[1] + 1));
+console.log('   • Temperatura: ' + temperaturaMaximaInfo[2] + '°C');
+
+// ────────────────────────────────────────────────────────────────────────
+// SECCIÓN 4: REPORTE DE MANTENIMIENTO
+// ────────────────────────────────────────────────────────────────────────
+
+imprimirSeccion('REPORTE DE MANTENIMIENTO', '🔧');
+
+console.log('');
 
 if (reporteMantenimiento.length > 0) {
-  console.log('ALERTA: Se detectaron ' + reporteMantenimiento.length + ' punto(s) crítico(s)');
-  console.log('Los siguientes puntos requieren atención inmediata:\n');
+  console.log('🚨 ALERTA: Se detectaron ' + reporteMantenimiento.length + ' punto(s) crítico(s)');
+  console.log('   Los siguientes puntos requieren ATENCIÓN INMEDIATA:\n');
   console.table(formatearReporteMantenimientoParaTabla(reporteMantenimiento));
+  console.log('\n   ⚠️  NOTA: Los puntos marcados como CRÍTICOS (🔴 0) han superado');
+  console.log('   el límite máximo permitido y requieren revisión urgente.');
 } else {
-  console.log('ESTADO: Todos los transformadores operan dentro de rangos seguros');
-  console.log('No se requiere mantenimiento urgente en este momento.');
+  console.log('✅ ESTADO: Todos los transformadores operan dentro de rangos seguros');
+  console.log('   No se requiere mantenimiento urgente en este momento.');
 }
 
-console.log('\n=== DATOS CRUDOS PARA VERIFICACIÓN ===\n');
-console.log('Matriz de Temperaturas:');
+// ────────────────────────────────────────────────────────────────────────
+// SECCIÓN 5: DATOS CRUDOS PARA VERIFICACIÓN
+// ────────────────────────────────────────────────────────────────────────
+
+imprimirSeccion('DATOS CRUDOS PARA VERIFICACIÓN', '🔢');
+
+console.log('\nMatriz de Temperaturas (valores numéricos):');
 console.table(matrizTemperaturas);
-console.log('\nVector de Temperaturas Máximas:');
+
+console.log('\nVector de Temperaturas Máximas (valores numéricos):');
 console.table(vectorTemperaturasMaximas);
-console.log('\nMatriz de Estado Térmico:');
+
+console.log('\nMatriz de Estado Térmico (valores numéricos):');
+console.log('Código: 2=Seguro, 1=Precaución, 0=Crítico');
 console.table(matrizEstadoTermico);
-console.log('\nVector de Promedios:');
+
+console.log('\nVector de Promedios (valores numéricos):');
 console.table(vectorPromedios);
+
+// ────────────────────────────────────────────────────────────────────────
+
+console.log('\n' + generarSeparador(70, '═'));
+console.log('🏁 Fin del reporte - ' + new Date().toLocaleString());
+console.log(generarSeparador(70, '═') + '\n');
